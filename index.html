@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>AI 日语精听 MVP</title>
+</head>
+<body>
+  <h1>上传日语音频</h1>
+
+  <input type="file" id="audioInput" accept="audio/*">
+  <button id="uploadBtn">上传并分析</button>
+
+  <pre id="result"></pre>
+
+  <script>
+    const uploadBtn = document.getElementById("uploadBtn");
+    const audioInput = document.getElementById("audioInput");
+    const resultPre = document.getElementById("result");
+
+    uploadBtn.addEventListener("click", async () => {
+      const file = audioInput.files[0];
+      if (!file) {
+        alert("请选择音频文件");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("audio", file);
+
+      resultPre.textContent = "上传中...";
+
+      try {
+        const res = await fetch("http://localhost:3000/upload", {
+          method: "POST",
+          body: formData
+        });
+
+        if (!res.ok) {
+          throw new Error(`服务器返回 ${res.status}`);
+        }
+
+        const data = await res.json();
+        console.log(data);
+        resultPre.textContent = JSON.stringify(data, null, 2);
+
+      } catch (err) {
+        console.error(err);
+        resultPre.textContent = "上传或分析失败：" + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
